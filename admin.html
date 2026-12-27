@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>핫딜온 관리자</title>
+<style>
+body{font-family:Arial,sans-serif;background:#f5f6f8;padding:25px}
+.container{max-width:600px;margin:auto;background:white;padding:25px;border-radius:15px}
+input,select,button{width:100%;padding:13px;margin:8px 0;box-sizing:border-box}
+button{background:#ff503e;color:white;border:0;border-radius:8px;font-weight:bold}
+h2{margin-top:0}
+</style>
+</head>
+<body>
+<div class="container">
+<h2>🔥 핫딜온 상품 등록</h2>
+
+<form id="productForm">
+<input name="shop" value="쿠팡 인플루언서" readonly>
+<input name="name" placeholder="상품명" required>
+<input name="price" type="number" placeholder="판매가격" required>
+
+<select name="category" required>
+<option value="">카테고리 선택</option>
+<option>식품</option>
+<option>육아</option>
+<option>생활</option>
+<option>디지털</option>
+</select>
+
+<input name="image_url" placeholder="상품 이미지 URL">
+<input name="product_url" type="url" placeholder="쿠팡 상품 제휴 링크" required>
+
+<button type="submit">상품 등록하기</button>
+</form>
+
+<p id="message"></p>
+</div>
+
+<script>
+document.getElementById("productForm").addEventListener("submit",async e=>{
+e.preventDefault();
+const data=Object.fromEntries(new FormData(e.target));
+data.price=Number(data.price);
+
+try{
+const res=await fetch("/api/products",{
+method:"POST",
+headers:{"Content-Type":"application/json"},
+body:JSON.stringify(data)
+});
+const result=await res.json();
+if(!res.ok) throw new Error(result.error);
+document.getElementById("message").textContent="상품 등록 완료!";
+e.target.reset();
+}catch(err){
+document.getElementById("message").textContent="등록 실패: "+err.message;
+}
+});
+</script>
+</body>
+</html>
