@@ -1,0 +1,146 @@
+
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>핫딜 모아보기</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Arial, "Malgun Gothic", sans-serif;
+      background: #f5f6f8;
+      color: #222;
+    }
+    header {
+      background: white;
+      padding: 22px 6%;
+      border-bottom: 1px solid #eee;
+    }
+    .logo { font-size: 26px; font-weight: 800; color: #ff573d; }
+    .subtitle { margin-top: 8px; color: #777; font-size: 14px; }
+    main { max-width: 1100px; margin: 28px auto; padding: 0 18px; }
+    .hero {
+      background: #fff0ec;
+      border-radius: 18px;
+      padding: 28px;
+      margin-bottom: 24px;
+    }
+    .hero h1 { margin: 0 0 10px; font-size: 25px; }
+    .hero p { margin: 0; color: #666; line-height: 1.6; }
+    input {
+      width: 100%; padding: 14px 16px; border: 1px solid #ddd;
+      border-radius: 12px; font-size: 15px; margin-bottom: 16px;
+    }
+    .categories { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 22px; }
+    .categories button {
+      border: 1px solid #ddd; background: white; border-radius: 22px;
+      padding: 10px 16px; cursor: pointer;
+    }
+    .categories button.active { background: #ff573d; color: white; border-color: #ff573d; }
+    .section-title { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+    .section-title h2 { font-size: 20px; }
+    .products { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .card { background: white; border-radius: 15px; padding: 18px; border: 1px solid #eee; }
+    .emoji { font-size: 48px; background: #f7f7f7; border-radius: 12px; text-align: center; padding: 22px; }
+    .shop { color: #888; font-size: 12px; margin-top: 14px; }
+    .name { font-weight: 700; margin: 9px 0; line-height: 1.5; }
+    .discount { color: #f04d38; font-weight: 800; }
+    .price { font-size: 22px; font-weight: 800; margin-top: 7px; }
+    .buy {
+      display: block; text-align: center; text-decoration: none; color: white;
+      background: #ff573d; padding: 12px; border-radius: 10px; margin-top: 16px;
+    }
+    .note { color: #888; font-size: 12px; margin-top: 22px; line-height: 1.6; }
+    @media (max-width: 700px) {
+      .products { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+      .card { padding: 12px; }
+      .emoji { font-size: 36px; padding: 16px; }
+      .price { font-size: 18px; }
+    }
+    @media (max-width: 420px) { .products { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="logo">🔥 핫딜 모아보기</div>
+    <div class="subtitle">오늘의 알뜰 쇼핑, 한곳에서 확인하세요.</div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <h1>오늘의 핫딜을 한눈에!</h1>
+      <p>여러 쇼핑몰의 특가 상품을 모아보는 공간입니다.</p>
+    </section>
+
+    <input id="search" type="search" placeholder="상품명이나 쇼핑몰을 검색해 보세요.">
+
+    <div class="categories">
+      <button class="active" data-category="전체">전체</button>
+      <button data-category="식품">식품</button>
+      <button data-category="육아">육아</button>
+      <button data-category="생활">생활</button>
+      <button data-category="디지털">디지털</button>
+    </div>
+
+    <div class="section-title">
+      <h2>오늘의 추천 핫딜</h2>
+      <span id="count">상품 6개</span>
+    </div>
+
+    <div class="products" id="products"></div>
+    <p class="note">※ 현재는 화면 확인용 예시 상품입니다. 실제 가격 및 판매 여부와 다를 수 있습니다.</p>
+  </main>
+
+  <script>
+    const items = [
+      {shop:"쿠팡", name:"간편하게 즐기는 즉석밥", price:22900, discount:"특가", category:"식품", emoji:"🍚"},
+      {shop:"네이버쇼핑", name:"아이들을 위한 간식 모음", price:9990, discount:"추천", category:"육아", emoji:"🧸"},
+      {shop:"쿠팡", name:"매일 쓰는 주방 생활용품", price:12900, discount:"특가", category:"생활", emoji:"🏠"},
+      {shop:"네이버쇼핑", name:"무선 이어폰", price:29900, discount:"추천", category:"디지털", emoji:"🎧"},
+      {shop:"오늘의집", name:"깔끔한 수납 정리함", price:15900, discount:"특가", category:"생활", emoji:"🧺"},
+      {shop:"쿠팡", name:"온 가족 간편 식품", price:18900, discount:"추천", category:"식품", emoji:"🥣"}
+    ];
+
+    let selected = "전체";
+    const products = document.getElementById("products");
+    const search = document.getElementById("search");
+    const count = document.getElementById("count");
+
+    function render() {
+      const keyword = search.value.trim().toLowerCase();
+      const filtered = items.filter(item =>
+        (selected === "전체" || item.category === selected) &&
+        (item.name.toLowerCase().includes(keyword) ||
+         item.shop.toLowerCase().includes(keyword))
+      );
+
+      count.textContent = `상품 ${filtered.length}개`;
+      products.innerHTML = filtered.map(item => `
+        <article class="card">
+          <div class="emoji">${item.emoji}</div>
+          <div class="shop">${item.shop}</div>
+          <div class="name">${item.name}</div>
+          <div class="discount">${item.discount}</div>
+          <div class="price">${item.price.toLocaleString("ko-KR")}원</div>
+          <a class="buy" href="#" onclick="alert('현재는 화면 확인용입니다. 실제 상품 링크는 추후 연결할 예정입니다.'); return false;">상품 보러 가기</a>
+        </article>
+      `).join("");
+    }
+
+    document.querySelectorAll(".categories button").forEach(button => {
+      button.addEventListener("click", () => {
+        selected = button.dataset.category;
+        document.querySelectorAll(".categories button").forEach(b => b.classList.remove("active"));
+        button.classList.add("active");
+        render();
+      });
+    });
+
+    search.addEventListener("input", render);
+    render();
+  </script>
+</body>
+</html>
+
